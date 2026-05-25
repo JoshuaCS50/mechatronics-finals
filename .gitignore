@@ -1,0 +1,14 @@
+*.pdf
+*.pptx
+*.pptm
+*.ppt
+*.docx
+*.doc
+*.txt
+*.mp3
+*.jpeg
+*.jpg
+*.png
+*.gif
+node_modules/
+.env
