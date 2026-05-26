@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mechatronics Finals — Master Study Guide</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Syne:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -23,6 +24,9 @@
     --code-bg: #0d1f35;
     --green: #10b981;
     --purple: #a78bfa;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   }
   .responsive-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
   .responsive-grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 24px; }
@@ -36,9 +40,10 @@
     line-height: 1.7;
     min-height: 100vh;
     display: flex;
+    overflow-x: hidden;
   }
 
-  /* SIDEBAR */
+  /* ─── SIDEBAR ─── */
   #sidebar {
     width: 260px;
     min-width: 260px;
@@ -51,7 +56,7 @@
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     z-index: 100;
-    transition: transform .3s;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
   #sidebar::-webkit-scrollbar { width: 4px; }
   #sidebar::-webkit-scrollbar-track { background: transparent; }
@@ -75,9 +80,9 @@
     margin-top: 3px;
   }
   .exam-badge {
-    display: inline-block;
-    background: linear-gradient(135deg, #f59e0b22, #f59e0b11);
-    border: 1px solid var(--accent2);
+    display: inline-flex; align-items: center; gap: 4px;
+    background: linear-gradient(135deg, rgba(245,158,11,0.15), rgba(245,158,11,0.05));
+    border: 1px solid rgba(245,158,11,0.3);
     color: var(--accent2);
     font-size: 10px;
     font-weight: 600;
@@ -95,15 +100,34 @@
     text-decoration: none;
     font-size: 13px;
     border-left: 2px solid transparent;
-    transition: all .15s;
+    transition: all var(--transition);
+    position: relative;
+  }
+  nav a::after {
+    content: '';
+    position: absolute;
+    inset: 4px 8px;
+    border-radius: 6px;
+    background: var(--accent);
+    opacity: 0;
+    transition: opacity var(--transition);
+    z-index: -1;
   }
   nav a:hover { color: var(--text); background: var(--surface2); }
-  nav a.active { color: var(--accent); border-left-color: var(--accent); background: #00e5a011; }
-  nav a .nav-icon { font-size: 14px; width: 18px; text-align: center; }
+  nav a.active { color: var(--accent); border-left-color: var(--accent); background: rgba(0,229,160,0.08); }
+  nav a .nav-icon { font-size: 14px; width: 18px; text-align: center; filter: grayscale(0.3); }
+  nav a.active .nav-icon { filter: none; }
+  .topic-progress-mini {
+    margin-left: auto;
+    font-size: 10px;
+    color: var(--text3);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
   .progress-section { padding: 14px 18px; border-top: 1px solid var(--border); }
   .progress-label { font-size: 11px; color: var(--text3); margin-bottom: 6px; display: flex; justify-content: space-between; }
   .progress-bar { height: 4px; background: var(--surface3); border-radius: 2px; overflow: hidden; }
-  .progress-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width .3s; }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
   #mode-toggle {
     margin: 10px 18px 14px;
     display: flex;
@@ -115,12 +139,12 @@
   .mode-btn {
     flex: 1; padding: 6px 4px; border: none; background: transparent;
     color: var(--text3); font-size: 11px; font-weight: 600; cursor: pointer;
-    border-radius: 6px; transition: all .15s; font-family: 'Inter', sans-serif;
+    border-radius: 6px; transition: all var(--transition); font-family: 'Inter', sans-serif;
     letter-spacing: .03em;
   }
   .mode-btn.active { background: var(--surface3); color: var(--accent); }
 
-  /* MAIN */
+  /* ─── MAIN ─── */
   #main {
     margin-left: 260px;
     flex: 1;
@@ -136,32 +160,73 @@
     position: sticky;
     top: 0;
     z-index: 50;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    background: rgba(15,22,35,0.92);
   }
-  .topbar h2 { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; }
-  #search-input {
+  .topbar h2 { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .search-wrapper {
     margin-left: auto;
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  #search-input {
     background: var(--surface2);
     border: 1px solid var(--border);
     border-radius: 8px;
-    padding: 7px 14px;
+    padding: 7px 32px 7px 14px;
     color: var(--text);
     font-size: 13px;
     font-family: 'Inter', sans-serif;
     width: 220px;
     outline: none;
-    transition: border-color .15s;
+    transition: border-color var(--transition), width var(--transition);
   }
-  #search-input:focus { border-color: var(--accent); }
+  #search-input:focus { border-color: var(--accent); width: 280px; }
   #search-input::placeholder { color: var(--text3); }
+  #search-clear {
+    position: absolute;
+    right: 6px;
+    background: none;
+    border: none;
+    color: var(--text3);
+    font-size: 16px;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 4px;
+    display: none;
+    line-height: 1;
+    transition: color var(--transition);
+  }
+  #search-clear:hover { color: var(--text); }
+  #search-count {
+    font-size: 11px;
+    color: var(--text3);
+    margin-right: 8px;
+    white-space: nowrap;
+    display: none;
+  }
 
-  /* CONTENT AREA */
+  /* ─── CONTENT ─── */
   #content { padding: 32px; max-width: 900px; }
 
-  /* VIEW PANELS */
-  .view { display: none; }
-  .view.active { display: block; }
+  /* ─── VIEW TRANSITIONS ─── */
+  .view {
+    display: none;
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  .view.active {
+    display: block;
+    animation: viewEnter 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  @keyframes viewEnter {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
 
-  /* SECTION */
+  /* ─── SECTION ─── */
   .section { margin-bottom: 36px; }
   .section-title {
     font-family: 'Syne', sans-serif;
@@ -169,6 +234,7 @@
     font-weight: 800;
     color: var(--text);
     margin-bottom: 4px;
+    letter-spacing: -0.02em;
   }
   .section-subtitle {
     font-size: 13px;
@@ -177,8 +243,8 @@
   }
   .topic-tag {
     display: inline-block;
-    background: var(--accent)22;
-    border: 1px solid var(--accent)55;
+    background: rgba(0,229,160,0.12);
+    border: 1px solid rgba(0,229,160,0.3);
     color: var(--accent);
     font-size: 11px;
     font-weight: 600;
@@ -188,13 +254,19 @@
     letter-spacing: .05em;
   }
 
-  /* CARDS */
+  /* ─── CARDS ─── */
   .card {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: var(--radius);
     padding: 20px;
     margin-bottom: 14px;
+    transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+  }
+  .card.hoverable:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    border-color: rgba(0,229,160,0.2);
   }
   .card-title {
     font-family: 'Syne', sans-serif;
@@ -205,8 +277,40 @@
     text-transform: uppercase;
     letter-spacing: .06em;
   }
+  .card-stat {
+    display: flex; align-items: center; gap: 14px;
+  }
+  .stat-number {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 12px;
+    color: var(--text3);
+    line-height: 1.3;
+  }
+  .topic-progress-ring {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .topic-progress-ring svg { transform: rotate(-90deg); width: 36px; height: 36px; }
+  .topic-progress-ring circle {
+    fill: none;
+    stroke-width: 3;
+    cx: 18; cy: 18; r: 15;
+  }
+  .topic-progress-ring .bg { stroke: var(--surface3); }
+  .topic-progress-ring .fg {
+    stroke: var(--accent);
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.5s ease;
+  }
 
-  /* FORMULA TABLES */
+  /* ─── FORMULA TABLES ─── */
   .formula-table { width: 100%; border-collapse: collapse; margin: 10px 0; }
   .formula-table th {
     background: var(--surface3);
@@ -221,7 +325,7 @@
   }
   .formula-table td {
     padding: 9px 12px;
-    border-bottom: 1px solid #1e3a5f55;
+    border-bottom: 1px solid rgba(30,58,95,0.3);
     font-size: 13px;
     vertical-align: top;
   }
@@ -234,12 +338,12 @@
   .formula-table td:nth-child(2) { color: var(--text2); }
   .formula-table td:nth-child(3) { color: var(--accent2); font-family: 'JetBrains Mono', monospace; font-size: 11px; }
 
-  /* CODE BLOCKS */
+  /* ─── CODE BLOCKS ─── */
   pre {
     background: var(--code-bg);
     border: 1px solid var(--border);
     border-left: 3px solid var(--accent);
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
     padding: 14px 16px;
     font-family: 'JetBrains Mono', monospace;
     font-size: 12px;
@@ -249,16 +353,17 @@
     line-height: 1.6;
   }
 
-  /* Q&A ACCORDION */
+  /* ─── Q&A ACCORDION ─── */
   .qa-block {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 10px;
     margin-bottom: 10px;
     overflow: hidden;
-    transition: border-color .15s;
+    transition: border-color var(--transition), box-shadow var(--transition);
   }
-  .qa-block.solved { border-color: var(--accent)44; }
+  .qa-block:hover { border-color: rgba(0,229,160,0.15); }
+  .qa-block.solved { border-color: rgba(0,229,160,0.25); }
   .qa-header {
     padding: 14px 16px;
     cursor: pointer;
@@ -266,7 +371,7 @@
     align-items: flex-start;
     gap: 12px;
     user-select: none;
-    transition: background .15s;
+    transition: background var(--transition);
   }
   .qa-header:hover { background: var(--surface2); }
   .qa-num {
@@ -282,13 +387,18 @@
     margin-top: 1px;
   }
   .qa-q { flex: 1; font-size: 14px; color: var(--text); }
-  .qa-chevron { color: var(--text3); font-size: 18px; transition: transform .2s; min-width: 20px; }
+  .qa-chevron { color: var(--text3); font-size: 18px; transition: transform 0.3s ease; min-width: 20px; }
   .qa-block.open .qa-chevron { transform: rotate(180deg); }
   .qa-answer {
     display: none;
     padding: 0 16px 16px 68px;
     font-size: 13.5px;
     color: var(--text2);
+    animation: slideDown 0.25s ease;
+  }
+  @keyframes slideDown {
+    from { opacity: 0; max-height: 0; }
+    to { opacity: 1; max-height: 2000px; }
   }
   .qa-block.open .qa-answer { display: block; }
   .qa-answer pre {
@@ -306,7 +416,7 @@
     align-items: center;
     gap: 6px;
   }
-  .answer-label::before { content: ''; display: block; width: 20px; height: 1px; background: var(--accent)55; }
+  .answer-label::before { content: ''; display: block; width: 20px; height: 1px; background: rgba(0,229,160,0.3); }
   .mark-done {
     display: inline-flex; align-items: center; gap: 6px;
     margin-top: 10px;
@@ -316,25 +426,25 @@
     font-size: 11px; font-weight: 600;
     padding: 5px 12px; border-radius: 6px;
     cursor: pointer; font-family: 'Inter', sans-serif;
-    transition: all .15s;
+    transition: all var(--transition);
   }
   .mark-done:hover { border-color: var(--accent); color: var(--accent); }
-  .mark-done.done { background: var(--accent)15; border-color: var(--accent)55; color: var(--accent); }
+  .mark-done.done { background: rgba(0,229,160,0.08); border-color: rgba(0,229,160,0.3); color: var(--accent); }
 
-  /* THEORY CARDS */
+  /* ─── THEORY / WARN BOXES ─── */
   .theory-box {
     background: var(--code-bg);
     border-left: 3px solid var(--purple);
-    border-radius: 0 8px 8px 0;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
     padding: 12px 16px;
     margin: 10px 0;
     font-size: 13px;
     color: var(--text2);
   }
   .warn-box {
-    background: #f59e0b11;
+    background: rgba(245,158,11,0.06);
     border-left: 3px solid var(--accent2);
-    border-radius: 0 8px 8px 0;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
     padding: 12px 16px;
     margin: 10px 0;
     font-size: 13px;
@@ -344,19 +454,19 @@
   .highlight2 { color: var(--accent2); font-weight: 600; }
   strong { color: var(--text); font-weight: 600; }
 
-  /* PHASE TABLE */
+  /* ─── PHASE TABLE ─── */
   .phase-table { width: 100%; border-collapse: collapse; }
   .phase-table th { background: var(--surface3); color: var(--text2); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; padding: 8px 12px; text-align: left; }
-  .phase-table td { padding: 8px 12px; border-bottom: 1px solid #1e3a5f44; font-size: 13px; vertical-align: top; }
+  .phase-table td { padding: 8px 12px; border-bottom: 1px solid rgba(30,58,95,0.25); font-size: 13px; vertical-align: top; }
   .phase-table tr:last-child td { border-bottom: none; }
-  .phase-num { background: var(--accent)22; color: var(--accent); font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
+  .phase-num { background: rgba(0,229,160,0.12); color: var(--accent); font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
 
-  /* FLASHCARD VIEW */
-  #flashcard-view { display: none; }
-  #flashcard-view.active { display: flex; flex-direction: column; align-items: center; padding: 40px 32px; }
+  /* ─── FLASHCARD VIEW ─── */
+  #view-flashcard { display: none; }
+  #view-flashcard.active { display: flex; flex-direction: column; align-items: center; padding: 40px 32px; animation: viewEnter 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
   .fc-meta { color: var(--text3); font-size: 13px; margin-bottom: 24px; text-align: center; }
   .fc-scene { width: 100%; max-width: 640px; height: 280px; perspective: 1000px; cursor: pointer; margin-bottom: 20px; }
-  .fc-inner { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform .5s ease; }
+  .fc-inner { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
   .fc-scene.flipped .fc-inner { transform: rotateY(180deg); }
   .fc-face {
     position: absolute; width: 100%; height: 100%;
@@ -369,20 +479,29 @@
   .fc-front {
     background: var(--surface);
     border: 1px solid var(--border);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
   }
   .fc-back {
     background: linear-gradient(135deg, #0d1f35, #111827);
-    border: 1px solid var(--accent)44;
+    border: 1px solid rgba(0,229,160,0.25);
     transform: rotateY(180deg);
+    box-shadow: 0 4px 20px rgba(0,229,160,0.08);
   }
   .fc-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; color: var(--text3); margin-bottom: 12px; }
   .fc-front .fc-label { color: var(--accent2); }
   .fc-back .fc-label { color: var(--accent); }
   .fc-text { font-size: 15px; color: var(--text); line-height: 1.6; }
   .fc-back .fc-text { font-size: 13.5px; color: var(--text2); }
-  .fc-back .fc-text pre { font-size: 11px; background: var(--code-bg); border: none; border-left: 2px solid var(--accent)66; padding: 8px 10px; margin: 8px 0; }
-  .fc-hint { font-size: 12px; color: var(--text3); margin-top: 14px; }
-  .fc-controls { display: flex; gap: 12px; margin-top: 6px; }
+  .fc-back .fc-text pre { font-size: 11px; background: var(--code-bg); border: none; border-left: 2px solid rgba(0,229,160,0.4); padding: 8px 10px; margin: 8px 0; }
+  .fc-hint {
+    font-size: 12px; color: var(--text3); margin-top: 14px;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+  .fc-controls { display: flex; gap: 12px; margin-top: 6px; align-items: center; }
   .fc-btn {
     padding: 10px 24px;
     border: 1px solid var(--border);
@@ -391,12 +510,13 @@
     font-family: 'Inter', sans-serif;
     font-size: 13px;
     font-weight: 600;
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
     cursor: pointer;
-    transition: all .15s;
+    transition: all var(--transition);
   }
   .fc-btn:hover { border-color: var(--accent3); color: var(--accent3); }
-  .fc-btn.primary { background: var(--accent)15; border-color: var(--accent)66; color: var(--accent); }
+  .fc-btn.primary { background: rgba(0,229,160,0.08); border-color: rgba(0,229,160,0.35); color: var(--accent); }
+  .fc-btn.primary:hover { background: rgba(0,229,160,0.15); }
   .fc-topic-filter { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 20px; }
   .filter-chip {
     padding: 5px 14px;
@@ -406,13 +526,28 @@
     font-size: 12px; font-weight: 600;
     border-radius: 20px;
     cursor: pointer; font-family: 'Inter', sans-serif;
-    transition: all .15s;
+    transition: all var(--transition);
   }
-  .filter-chip.on { background: var(--accent)15; border-color: var(--accent)55; color: var(--accent); }
+  .filter-chip:hover { border-color: var(--text2); color: var(--text2); }
+  .filter-chip.on { background: rgba(0,229,160,0.08); border-color: rgba(0,229,160,0.3); color: var(--accent); }
   .fc-progress-bar { width: 100%; max-width: 640px; height: 3px; background: var(--surface3); border-radius: 2px; margin-bottom: 14px; overflow: hidden; }
-  .fc-progress-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width .3s; }
+  .fc-progress-fill { height: 100%; background: var(--accent); border-radius: 2px; transition: width 0.3s ease; }
 
-  /* EXAM STRATEGY */
+  /* ─── FC DOTS ─── */
+  .fc-dots {
+    display: flex; gap: 6px; justify-content: center; margin-bottom: 14px;
+    max-width: 640px; flex-wrap: wrap;
+  }
+  .fc-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--surface3);
+    transition: all var(--transition);
+    flex-shrink: 0;
+  }
+  .fc-dot.active { background: var(--accent); width: 20px; border-radius: 4px; }
+  .fc-dot.done { background: rgba(0,229,160,0.25); }
+
+  /* ─── EXAM STRATEGY ─── */
   .strategy-row {
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;
@@ -434,10 +569,12 @@
     border-left: 3px solid var(--danger);
     padding: 10px 14px;
     margin-bottom: 8px;
-    border-radius: 0 8px 8px 0;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
     font-size: 13.5px;
     display: flex; gap: 10px; align-items: flex-start;
+    transition: border-color var(--transition);
   }
+  .trap-item:hover { border-color: var(--danger); border-left-width: 4px; }
   .trap-num { color: var(--danger); font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; min-width: 20px; }
   .time-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 16px; }
   .time-card {
@@ -446,13 +583,15 @@
     border-radius: 10px;
     padding: 14px;
     text-align: center;
+    transition: transform var(--transition), border-color var(--transition);
   }
+  .time-card:hover { transform: translateY(-2px); border-color: var(--accent2); }
   .time-card .t-type { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; }
   .time-card .t-time { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; color: var(--accent2); }
   .time-card .t-unit { font-size: 11px; color: var(--text3); }
   .time-card .t-note { font-size: 11px; color: var(--text2); margin-top: 4px; }
 
-  /* Block diagram */
+  /* ─── BLOCK DIAGRAM ─── */
   .block-diagram {
     display: flex; flex-direction: column; align-items: center; gap: 0;
     padding: 20px;
@@ -463,23 +602,22 @@
   .bd-block {
     background: var(--surface3);
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
     padding: 8px 24px;
     font-size: 13px;
     font-weight: 600;
     color: var(--text);
     width: 260px;
     text-align: center;
+    transition: border-color var(--transition);
   }
-  .bd-block.highlight-block { border-color: var(--accent)66; background: var(--accent)11; color: var(--accent); }
+  .bd-block.highlight-block { border-color: rgba(0,229,160,0.35); background: rgba(0,229,160,0.06); color: var(--accent); }
   .bd-arrow { color: var(--text3); font-size: 11px; text-align: center; padding: 2px 0; display: flex; flex-direction: column; align-items: center; gap: 0; }
   .bd-arrow span { color: var(--text3); font-size: 10px; font-style: italic; }
 
-  /* SCROLLABLE TABLE */
+  /* ─── MISC ─── */
   .scroll-table { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 10px 0; }
-
-  /* Tabs */
-  .tabs { display: flex; gap: 2px; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 0; }
+  .tabs { display: flex; gap: 2px; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .tab {
     padding: 8px 18px;
     background: transparent;
@@ -490,52 +628,111 @@
     cursor: pointer;
     border-bottom: 2px solid transparent;
     margin-bottom: -1px;
-    transition: all .15s;
+    transition: all var(--transition);
     letter-spacing: .02em;
+    white-space: nowrap;
   }
   .tab:hover { color: var(--text2); }
   .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
   .tab-panel { display: none; }
   .tab-panel.active { display: block; }
-
-  /* Sensor process table */
   .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .sensor-item {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
     padding: 10px 14px;
     display: flex; gap: 10px; align-items: center;
+    transition: border-color var(--transition);
   }
+  .sensor-item:hover { border-color: var(--accent3); }
   .sensor-icon { font-size: 20px; }
   .sensor-name { font-size: 13px; font-weight: 600; color: var(--text); }
   .sensor-types { font-size: 11px; color: var(--text3); }
-
-  /* Summary / Key points */
   .key-point {
     display: flex; gap: 10px; align-items: flex-start;
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
     padding: 10px 14px;
     margin-bottom: 8px;
     font-size: 13.5px;
+    transition: border-color var(--transition);
   }
+  .key-point:hover { border-color: rgba(0,229,160,0.15); }
   .kp-icon { font-size: 16px; min-width: 22px; }
-
-  /* Search highlight */
-  .search-highlight { background: #f59e0b44; border-radius: 2px; }
+  .search-highlight { background: rgba(245,158,11,0.25); border-radius: 2px; padding: 0 2px; }
   .search-hidden { display: none !important; }
-
-  /* Scrollbar */
   #main::-webkit-scrollbar { width: 6px; }
   #main::-webkit-scrollbar-track { background: transparent; }
   #main::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
 
-  /* Mobile hamburger */
-  #hamburger { display: none; background: none; border: none; color: var(--text); font-size: 22px; cursor: pointer; padding: 0 6px; }
-  .sidebar-overlay { display: none; position: fixed; inset: 0; background: #00000088; z-index: 99; }
+  /* ─── BACK TO TOP ─── */
+  #back-to-top {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 90;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--surface3);
+    border: 1px solid var(--border);
+    color: var(--text2);
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transform: translateY(16px);
+    transition: all var(--transition);
+    pointer-events: none;
+  }
+  #back-to-top.visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  #back-to-top:hover {
+    background: var(--surface2);
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-2px);
+  }
 
+  /* ─── SKELETON LOADING ─── */
+  .skeleton {
+    background: linear-gradient(90deg, var(--surface2) 25%, var(--surface3) 50%, var(--surface2) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: 6px;
+  }
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  /* ─── HAMBURGER ─── */
+  #hamburger { display: none; background: none; border: none; color: var(--text); font-size: 22px; cursor: pointer; padding: 0 6px; }
+  .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 99; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+
+  /* ─── PRINT STYLES ─── */
+  @media print {
+    #sidebar, .topbar, #back-to-top, .sidebar-overlay, #hamburger { display: none !important; }
+    #main { margin-left: 0 !important; }
+    body { background: white; color: black; }
+    .card, .theory-box, .warn-box, .trap-item, .key-point, .sensor-item, .block-diagram, .card-3d { background: #f5f5f5 !important; border-color: #ccc !important; }
+    .view { display: block !important; opacity: 1 !important; transform: none !important; animation: none !important; }
+    .view:not(.active) { display: none !important; }
+    .qa-answer { display: block !important; }
+    .qa-block { break-inside: avoid; }
+    pre { white-space: pre-wrap; word-break: break-word; }
+    .fc-controls, .fc-dots, .fc-hint { display: none !important; }
+    #view-flashcard.active { display: none !important; }
+  }
+
+  /* ─── RESPONSIVE ─── */
   @media (max-width: 768px) {
     #sidebar { transform: translateX(-100%); overscroll-behavior: contain; }
     #sidebar.open { transform: translateX(0); }
@@ -547,11 +744,11 @@
     .time-grid { grid-template-columns: repeat(2, 1fr); }
     .strategy-row { grid-template-columns: 1fr; gap: 4px; margin-bottom: 8px; }
     #content { padding: 20px; }
-    .tabs { overflow-x: auto; -webkit-overflow-scrolling: touch; flex-wrap: nowrap; }
-    .tab { white-space: nowrap; }
-    .topbar { padding: 10px 14px; gap: 10px; }
+    .tabs { flex-wrap: nowrap; }
+    .topbar { padding: 10px 14px; gap: 8px; }
     .topbar h2 { font-size: 13px; }
-    #search-input { width: 140px; font-size: 12px; padding: 5px 10px; }
+    #search-input { width: 120px; font-size: 12px; padding: 5px 10px; }
+    #search-input:focus { width: 160px; }
     .fc-scene { height: 240px; }
     #view-flashcard.active { padding: 20px 16px; }
     .fc-controls { gap: 8px; }
@@ -565,11 +762,14 @@
     nav a { padding: 6px 14px; font-size: 12px; min-height: 36px; }
     .sidebar-header { padding: 14px 14px 10px; }
     .filter-chip { padding: 6px 12px; font-size: 11px; }
+    .search-wrapper { margin-left: 0; }
+    #search-count { display: none !important; }
   }
 
   @media (max-width: 480px) {
     .responsive-grid-3 { grid-template-columns: 1fr; }
     #search-input { width: 100px; font-size: 11px; }
+    #search-input:focus { width: 130px; }
     .topbar h2 { font-size: 12px; }
     .fc-scene { height: 200px; }
     .fc-face { padding: 18px; }
@@ -594,12 +794,12 @@
 
 <div class="sidebar-overlay" id="overlay" onclick="closeSidebar()"></div>
 
-<!-- SIDEBAR -->
+<!-- ─── SIDEBAR ─── -->
 <aside id="sidebar">
   <div class="sidebar-header">
     <h1>⚙ Mechatronics Finals</h1>
     <p>Ch 1–2 · Sensors · Op-Amp · Motor · MOSFET</p>
-    <div class="exam-badge">📅 Exam: Monday 25 May 2026</div>
+    <div class="exam-badge">📅 Mon 25 May 2026</div>
   </div>
 
   <div id="mode-toggle">
@@ -609,18 +809,18 @@
 
   <nav id="study-nav">
     <div class="nav-section">Overview</div>
-    <a href="#" class="active" onclick="showView('overview','this')"><span class="nav-icon">🏠</span>Dashboard</a>
-    <a href="#" onclick="showView('formulas','this')"><span class="nav-icon">📐</span>Formula Sheet</a>
+    <a href="#" data-view="overview" class="active" onclick="showView('overview',this)"><span class="nav-icon">🏠</span>Dashboard</a>
+    <a href="#" data-view="formulas" onclick="showView('formulas',this)"><span class="nav-icon">📐</span>Formula Sheet</a>
 
     <div class="nav-section">Topics</div>
-    <a href="#" onclick="showView('topic1','this')"><span class="nav-icon">🔧</span>1 · Theory (Ch 1–2)</a>
-    <a href="#" onclick="showView('topic2','this')"><span class="nav-icon">📡</span>2 · Sensor Characteristics</a>
-    <a href="#" onclick="showView('topic3','this')"><span class="nav-icon">⚡</span>3 · Op-Amp &amp; ADC</a>
-    <a href="#" onclick="showView('topic4','this')"><span class="nav-icon">🔁</span>4 · DC Motor Sizing</a>
-    <a href="#" onclick="showView('topic5','this')"><span class="nav-icon">🔌</span>5 · MOSFET Power Drive</a>
+    <a href="#" data-view="topic1" onclick="showView('topic1',this)"><span class="nav-icon">🔧</span>1 · Theory (Ch 1–2)</a>
+    <a href="#" data-view="topic2" onclick="showView('topic2',this)"><span class="nav-icon">📡</span>2 · Sensor Characteristics</a>
+    <a href="#" data-view="topic3" onclick="showView('topic3',this)"><span class="nav-icon">⚡</span>3 · Op-Amp &amp; ADC</a>
+    <a href="#" data-view="topic4" onclick="showView('topic4',this)"><span class="nav-icon">🔁</span>4 · DC Motor Sizing</a>
+    <a href="#" data-view="topic5" onclick="showView('topic5',this)"><span class="nav-icon">🔌</span>5 · MOSFET Power Drive</a>
 
     <div class="nav-section">Exam Prep</div>
-    <a href="#" onclick="showView('strategy','this')"><span class="nav-icon">🎯</span>Exam Strategy</a>
+    <a href="#" data-view="strategy" onclick="showView('strategy',this)"><span class="nav-icon">🎯</span>Exam Strategy</a>
   </nav>
 
   <div class="progress-section">
@@ -634,63 +834,49 @@
   </div>
 </aside>
 
-<!-- MAIN -->
+<!-- ─── MAIN ─── -->
 <div id="main">
   <div class="topbar">
     <button id="hamburger" onclick="openSidebar()">☰</button>
     <h2 id="topbar-title">Dashboard</h2>
-    <input type="text" id="search-input" placeholder="🔍  Search topics, questions..." oninput="doSearch(this.value)">
+    <div class="search-wrapper">
+      <input type="text" id="search-input" placeholder="Search topics, questions..." oninput="doSearch(this.value)">
+      <span id="search-count"></span>
+      <button id="search-clear" onclick="clearSearch()">✕</button>
+    </div>
   </div>
 
   <div id="content">
 
-    <!-- ===== OVERVIEW ===== -->
+    <!-- ══════ OVERVIEW ══════ -->
     <div class="view active" id="view-overview">
       <div class="section">
         <div class="section-title">Mechatronics Design Finals</div>
         <div class="section-subtitle">Complete master guide — 5 topics, 38 practice questions &amp; solutions</div>
 
         <div class="responsive-grid-3">
-          <div class="card" style="border-color:var(--accent)44;">
-            <div style="font-size:28px;font-family:'Syne',sans-serif;font-weight:800;color:var(--accent);">38</div>
-            <div style="font-size:12px;color:var(--text3);">Practice Questions</div>
+          <div class="card" style="border-color:rgba(0,229,160,0.25);">
+            <div class="card-stat">
+              <span class="stat-number" style="color:var(--accent);">38</span>
+              <span class="stat-label">Practice<br>Questions</span>
+            </div>
           </div>
-          <div class="card" style="border-color:var(--accent2)44;">
-            <div style="font-size:28px;font-family:'Syne',sans-serif;font-weight:800;color:var(--accent2);">5</div>
-            <div style="font-size:12px;color:var(--text3);">Topics Covered</div>
+          <div class="card" style="border-color:rgba(245,158,11,0.25);">
+            <div class="card-stat">
+              <span class="stat-number" style="color:var(--accent2);">5</span>
+              <span class="stat-label">Topics<br>Covered</span>
+            </div>
           </div>
-          <div class="card" style="border-color:var(--accent3)44;">
-            <div style="font-size:28px;font-family:'Syne',sans-serif;font-weight:800;color:var(--accent3);" id="solved-count">0</div>
-            <div style="font-size:12px;color:var(--text3);">Solved Today</div>
+          <div class="card" style="border-color:rgba(96,165,250,0.25);">
+            <div class="card-stat">
+              <span class="stat-number" style="color:var(--accent3);" id="solved-count">0</span>
+              <span class="stat-label">Solved<br>Today</span>
+            </div>
           </div>
         </div>
 
-        <div class="responsive-grid-2">
-          <div class="card" style="cursor:pointer" onclick="showView('topic1')">
-            <div class="card-title">Topic 1 — Theory</div>
-            <p style="font-size:13px;color:var(--text2);">Concurrent vs sequential, Pareto, safety factors, 9-phase MSD, process variables, block diagram</p>
-            <div style="margin-top:10px;font-size:11px;color:var(--text3);">2 theory Q&amp;As</div>
-          </div>
-          <div class="card" style="cursor:pointer" onclick="showView('topic2')">
-            <div class="card-title">Topic 2 — Sensors</div>
-            <p style="font-size:13px;color:var(--text2);">IFS, OFS, sensitivity, ideal straight-line, non-linearity error calculations</p>
-            <div style="margin-top:10px;font-size:11px;color:var(--text3);">Q1 – Q6</div>
-          </div>
-          <div class="card" style="cursor:pointer" onclick="showView('topic3')">
-            <div class="card-title">Topic 3 — Op-Amp &amp; ADC</div>
-            <p style="font-size:13px;color:var(--text2);">Range mapping, diff amp, comparator, filters, sinking/sourcing, ADC resolution</p>
-            <div style="margin-top:10px;font-size:11px;color:var(--text3);">Q7 – Q25</div>
-          </div>
-          <div class="card" style="cursor:pointer" onclick="showView('topic4')">
-            <div class="card-title">Topic 4 — DC Motor</div>
-            <p style="font-size:13px;color:var(--text2);">KT, Ke, R, Kω derivations, load performance, mechanical power, efficiency</p>
-            <div style="margin-top:10px;font-size:11px;color:var(--text3);">Q26 – Q31</div>
-          </div>
-          <div class="card" style="cursor:pointer;grid-column:1/-1" onclick="showView('topic5')">
-            <div class="card-title">Topic 5 — MOSFET Power Drive</div>
-            <p style="font-size:13px;color:var(--text2);">Optocoupler isolation, CTR, flyback diode, gate pull-down, complete drive circuit signal flow</p>
-            <div style="margin-top:10px;font-size:11px;color:var(--text3);">Q32 – Q38</div>
-          </div>
+        <div class="responsive-grid-2" id="topic-cards">
+          <!-- topic cards rendered by JS -->
         </div>
       </div>
 
@@ -706,7 +892,7 @@
       </div>
     </div>
 
-    <!-- ===== FORMULA SHEET ===== -->
+    <!-- ══════ FORMULA SHEET ══════ -->
     <div class="view" id="view-formulas">
       <div class="section-title">Master Formula Sheet</div>
       <div class="section-subtitle">Quick reference for all 5 topics</div>
@@ -825,7 +1011,7 @@
       </div>
     </div>
 
-    <!-- ===== TOPIC 1 ===== -->
+    <!-- ══════ TOPIC 1 ══════ -->
     <div class="view" id="view-topic1">
       <div class="topic-tag">TOPIC 1</div>
       <div class="section-title">Mechatronics Theory — Ch 1 &amp; 2</div>
@@ -834,11 +1020,11 @@
       <div class="section">
         <div class="card-title">Concurrent vs Sequential Design</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;" class="two-col">
-          <div class="card" style="border-color:var(--danger)44;">
+          <div class="card" style="border-color:rgba(248,113,113,0.25);">
             <div style="font-size:12px;font-weight:700;color:var(--danger);margin-bottom:8px;">❌ SEQUENTIAL</div>
             <p style="font-size:13px;color:var(--text2);">Like a relay race. Mechanical → Electrical → Software. Problems found late cost the most. Each team works in isolation.</p>
           </div>
-          <div class="card" style="border-color:var(--green)44;">
+          <div class="card" style="border-color:rgba(16,185,129,0.25);">
             <div style="font-size:12px;font-weight:700;color:var(--green);margin-bottom:8px;">✅ CONCURRENT</div>
             <p style="font-size:13px;color:var(--text2);">All engineers collaborate from Day 1. Issues caught early (cheap to fix). System-level optimization. Shorter time-to-market.</p>
           </div>
@@ -940,7 +1126,7 @@
       </div>
     </div>
 
-    <!-- ===== TOPIC 2 ===== -->
+    <!-- ══════ TOPIC 2 ══════ -->
     <div class="view" id="view-topic2">
       <div class="topic-tag">TOPIC 2</div>
       <div class="section-title">Sensor Characteristics</div>
@@ -983,7 +1169,7 @@ Vout = m × Input + b             (transfer function)</pre>
       </div>
     </div>
 
-    <!-- ===== TOPIC 3 ===== -->
+    <!-- ══════ TOPIC 3 ══════ -->
     <div class="view" id="view-topic3">
       <div class="topic-tag">TOPIC 3</div>
       <div class="section-title">Op-Amp Design &amp; ADC</div>
@@ -1082,7 +1268,7 @@ Quant. error = ±LSB/2</pre>
       </div>
     </div>
 
-    <!-- ===== TOPIC 4 ===== -->
+    <!-- ══════ TOPIC 4 ══════ -->
     <div class="view" id="view-topic4">
       <div class="topic-tag">TOPIC 4</div>
       <div class="section-title">DC Motor Sizing</div>
@@ -1137,7 +1323,7 @@ Pe = V × Itotal                    (W)
       </div>
     </div>
 
-    <!-- ===== TOPIC 5 ===== -->
+    <!-- ══════ TOPIC 5 ══════ -->
     <div class="view" id="view-topic5">
       <div class="topic-tag">TOPIC 5</div>
       <div class="section-title">MOSFET Power Drive</div>
@@ -1162,20 +1348,7 @@ IC       = IF × CTR               (CTR as decimal: 80% = 0.80)</pre>
         </table>
         </div>
 
-        <div class="card-title" style="margin-top:20px;">Complete Drive Circuit — Schematic</div>
-        <pre style="font-size:11.5px;">
-  µC GPIO → [Rseries] → Opto LED │ Opto Transistor → [Rg] → MOSFET Gate
-  (5V side)              (pins 1-2)│(pins 3-4)               |
-                                   │                    [Rpd=10kΩ] to GND
-                                                               |
-  +24V → Motor(+) → Motor(-)  → MOSFET Drain
-                      ↑
-               Flyback diode
-         (cathode to +24V, anode to Drain)
-                                    MOSFET Source → GND</pre>
-        <div class="warn-box">📝 Drawing order: ① µC→Rseries→opto LED ② opto transistor→Rg ③ Rpd gate-to-GND ④ MOSFET G/D/S ⑤ +24V→motor→drain ⑥ flyback diode ⑦ label everything</div>
-
-        <div class="card-title" style="margin-top:20px;">Signal Flow — 10 Steps</div>
+        <div class="card-title" style="margin-top:20px;">Complete Drive Circuit — Signal Flow (10 Steps)</div>
         <div style="counter-reset:steps;">
         <div class="key-point"><span class="kp-icon" style="color:var(--accent);">①</span><div>µC GPIO outputs PWM signal (0V or 5V)</div></div>
         <div class="key-point"><span class="kp-icon" style="color:var(--accent);">②</span><div>Current flows through <strong>Rseries</strong> into the optocoupler LED</div></div>
@@ -1196,7 +1369,7 @@ IC       = IF × CTR               (CTR as decimal: 80% = 0.80)</pre>
       </div>
     </div>
 
-    <!-- ===== EXAM STRATEGY ===== -->
+    <!-- ══════ EXAM STRATEGY ══════ -->
     <div class="view" id="view-strategy">
       <div class="section-title">Exam Strategy</div>
       <div class="section-subtitle">Checklists, time management, and exam traps</div>
@@ -1259,11 +1432,12 @@ IC       = IF × CTR               (CTR as decimal: 80% = 0.80)</pre>
       </div>
     </div>
 
-    <!-- ===== FLASHCARD VIEW ===== -->
+    <!-- ══════ FLASHCARD VIEW ══════ -->
     <div class="view" id="view-flashcard">
       <div class="fc-topic-filter" id="fc-filters"></div>
       <div class="fc-meta" id="fc-meta">Card 1 of 38</div>
       <div class="fc-progress-bar"><div class="fc-progress-fill" id="fc-bar" style="width:0%"></div></div>
+      <div class="fc-dots" id="fc-dots"></div>
 
       <div class="fc-scene" id="fc-scene" onclick="flipCard()">
         <div class="fc-inner" id="fc-inner">
@@ -1289,93 +1463,139 @@ IC       = IF × CTR               (CTR as decimal: 80% = 0.80)</pre>
   </div><!-- /content -->
 </div><!-- /main -->
 
+<!-- ─── BACK TO TOP ─── -->
+<button id="back-to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
 <script>
 // ─── DATA ────────────────────────────────────────────────────────────────────
 const questions = [
   // TOPIC 2
   {id:'Q1',topic:'Sensors',q:'A pressure sensor has an input range of 0–200 kPa and outputs 1.0–6.0 V. Calculate IFS, OFS, and sensitivity.',
-   a:`IFS = 200 − 0 = 200 kPa\nOFS = 6.0 − 1.0 = 5.0 V\n\nm = 5.0 / 200 = 0.025 V/kPa = 25 mV/kPa`},
+   a:'IFS = 200 − 0 = 200 kPa\nOFS = 6.0 − 1.0 = 5.0 V\n\nm = 5.0 / 200 = 0.025 V/kPa = 25 mV/kPa'},
   {id:'Q2',topic:'Sensors',q:'A temperature sensor data: 0°C→0.5V, 25°C→1.5V, 50°C→2.6V, 75°C→3.6V, 100°C→4.5V. Find the ideal straight-line equation Vout = mT + b.',
-   a:`Use ENDPOINTS: (0, 0.5) and (100, 4.5)\n\nm = (4.5 − 0.5) / (100 − 0) = 0.04 V/°C\nb = 0.5 V\n\nAnswer: V = 0.04T + 0.5`},
+   a:'Use ENDPOINTS: (0, 0.5) and (100, 4.5)\n\nm = (4.5 − 0.5) / (100 − 0) = 0.04 V/°C\nb = 0.5 V\n\nAnswer: V = 0.04T + 0.5'},
   {id:'Q3',topic:'Sensors',q:'A hydraulic pressure transducer measures 0–350 bar and outputs 4–20 mA. Determine the transfer function.',
-   a:`Endpoints: (0 bar, 4 mA) and (350 bar, 20 mA)\nIFS = 350 bar | OFS = 16 mA\n\nm = 16 / 350 = 0.0457 mA/bar\nb = 4 mA\n\nAnswer: I = 0.0457P + 4`},
+   a:'Endpoints: (0 bar, 4 mA) and (350 bar, 20 mA)\nIFS = 350 bar | OFS = 16 mA\n\nm = 16 / 350 = 0.0457 mA/bar\nb = 4 mA\n\nAnswer: I = 0.0457P + 4'},
   {id:'Q4',topic:'Sensors',q:'Using ideal line V = 0.04T + 0.5, at T = 50°C the actual voltage is 2.60 V. Find non-linearity error in mV and % of OFS.',
-   a:`V_pred = 0.04(50) + 0.5 = 2.50 V\nError = |2.50 − 2.60| = 0.10 V = 100 mV\nOFS = 4.5 − 0.5 = 4.0 V\n\n% = (0.10 / 4.0) × 100 = 2.5%`},
+   a:'V_pred = 0.04(50) + 0.5 = 2.50 V\nError = |2.50 − 2.60| = 0.10 V = 100 mV\nOFS = 4.5 − 0.5 = 4.0 V\n\n% = (0.10 / 4.0) × 100 = 2.5%'},
   {id:'Q5',topic:'Sensors',q:'A load cell outputs 0–10 V. The maximum deviation from the ideal straight line is 0.12 V. Calculate worst-case % non-linearity.',
-   a:`OFS = 10 − 0 = 10 V\n\n% = (0.12 / 10) × 100 = 1.2%`},
+   a:'OFS = 10 − 0 = 10 V\n\n% = (0.12 / 10) × 100 = 1.2%'},
   {id:'Q6',topic:'Sensors',q:'A sensor with OFS = 5.0 V has measured 3.12 V where the ideal line predicts 3.25 V. Find error in mV and % of OFS.',
-   a:`Error = |3.25 − 3.12| = 0.13 V = 130 mV\n\n% = (0.13 / 5.0) × 100 = 2.6%`},
+   a:'Error = |3.25 − 3.12| = 0.13 V = 130 mV\n\n% = (0.13 / 5.0) × 100 = 2.6%'},
 
   // TOPIC 3
   {id:'Q7',topic:'Op-Amp & ADC',q:'A sensor outputs 0.3–1.2 V. Design signal conditioning to map this to ADC input 0–3.3 V. Find Vout = mVin + b.',
-   a:`m = (3.3 − 0) / (1.2 − 0.3) = 3.667\nb = 0 − 3.667(0.3) = −1.1 V\n\nAnswer: Vout = 3.667Vin − 1.1`},
+   a:'m = (3.3 − 0) / (1.2 − 0.3) = 3.667\nb = 0 − 3.667(0.3) = −1.1 V\n\nAnswer: Vout = 3.667Vin − 1.1'},
   {id:'Q8',topic:'Op-Amp & ADC',q:'A temperature sensor outputs 0.2–0.8 V. It needs to be mapped to 0–5 V for a PLC. Determine m and b.',
-   a:`m = (5 − 0) / (0.8 − 0.2) = 8.333\nb = 0 − 8.333(0.2) = −1.667 V\n\nAnswer: Vout = 8.333Vin − 1.667`},
+   a:'m = (5 − 0) / (0.8 − 0.2) = 8.333\nb = 0 − 8.333(0.2) = −1.667 V\n\nAnswer: Vout = 8.333Vin − 1.667'},
   {id:'Q9',topic:'Op-Amp & ADC',q:'Implement Vout = 3Vin − 1.5 using a differential amplifier. Choose resistor values and generate Vref from a 5V supply.',
-   a:`Rewrite: Vout = 3(Vin − 0.5)\nDiff amp gain: R2/R1 = 3 → R1 = 10kΩ, R2 = 30kΩ\nVref = 0.5V from 5V: R2/(R1+R2) = 0.1\n→ R2 = 1kΩ, R1 = 9kΩ`},
+   a:'Rewrite: Vout = 3(Vin − 0.5)\nDiff amp gain: R2/R1 = 3 → R1 = 10k\u03A9, R2 = 30k\u03A9\nVref = 0.5V from 5V: R2/(R1+R2) = 0.1\n→ R2 = 1k\u03A9, R1 = 9k\u03A9'},
   {id:'Q10',topic:'Op-Amp & ADC',q:'For Vout = 5Vin + 1, what type of amplifier circuit is needed? Choose resistor values.',
-   a:`b = +1V (positive) → Summing amplifier\nGain = 5: (1 + Rf/R1) = 5 → Rf/R1 = 4\nPick R1 = 10kΩ, Rf = 40kΩ\nThe +1V offset is added via reference through a second input resistor.`},
+   a:'b = +1V (positive) → Summing amplifier\nGain = 5: (1 + Rf/R1) = 5 → Rf/R1 = 4\nPick R1 = 10k\u03A9, Rf = 40k\u03A9\nThe +1V offset is added via reference through a second input resistor.'},
   {id:'Q11',topic:'Op-Amp & ADC',q:'An LM358 (±12V supply) has V+ = 2V p-p sine centered at 1V, V− = 1.5V fixed. Describe the output waveform.',
-   a:`When V+ > 1.5V: Vout = +12V\nWhen V+ < 1.5V: Vout = −12V\n\nOutput: Square wave at ±12V (24V p-p), same frequency as input.\nDuty cycle ≠ 50% because threshold (1.5V) is above center (1.0V).`},
+   a:'When V+ > 1.5V: Vout = +12V\nWhen V+ < 1.5V: Vout = −12V\n\nOutput: Square wave at ±12V (24V p-p), same frequency as input.\nDuty cycle ≠ 50% because threshold (1.5V) is above center (1.0V).'},
   {id:'Q12',topic:'Op-Amp & ADC',q:'Design a comparator (LM393) that turns an LED ON when light drops below a threshold. Sensor: 0.5V (bright) – 4.5V (dark), 5V supply.',
-   a:`Sensor to V+ (non-inverting).\nThreshold at 2.5V: R1 = R2 = 10kΩ (from 5V supply)\nWhen dark: Vin > 2.5V → Vout = HIGH → LED ON\nOutput → 330Ω → LED → GND`},
+   a:'Sensor to V+ (non-inverting).\nThreshold at 2.5V: R1 = R2 = 10k\u03A9 (from 5V supply)\nWhen dark: Vin > 2.5V → Vout = HIGH → LED ON\nOutput → 330\u03A9 → LED → GND'},
   {id:'Q13',topic:'Op-Amp & ADC',q:'Design a difference amplifier with Vout = 2V1 − 0.8V2. Choose standard resistor values.',
-   a:`Two-stage approach:\nStage 1 — Diff amp: Vout1 = V1 − 0.4V2\n  R2/R1 = 0.4 → R1=10k, R2=4k (matched)\nStage 2 — Non-inverting amp, gain 2:\n  1 + Rf/R1 = 2 → R1=10k, Rf=10k\nOverall: Vout = 2V1 − 0.8V2 ✓`},
-  {id:'Q14',topic:'Op-Amp & ADC',q:'For a matched-resistor diff amp with R1 = 10kΩ, R2 = 47kΩ, find the gain and write Vout.',
-   a:`For matched resistors: Vout = (R2/R1)(V1 − V2)\nGain = 47/10 = 4.7\n\nAnswer: Vout = 4.7(V1 − V2)`},
-  {id:'Q15',topic:'Op-Amp & ADC',q:'Inverting amp: Rf = 10kΩ, Rg = 2kΩ. Input through voltage divider R1 = 10kΩ, R2 = 5kΩ. Vin = 200 mV. Find Vout.',
-   a:`Divider ratio = 5/(10+5) = 1/3\nVin_eff = 200 mV × 1/3 = 66.67 mV\nGain = −(10k/2k) = −5\nVout = −5 × 66.67 mV = −333.3 mV`},
+   a:'Two-stage approach:\nStage 1 — Diff amp: Vout1 = V1 − 0.4V2\n  R2/R1 = 0.4 → R1=10k, R2=4k (matched)\nStage 2 — Non-inverting amp, gain 2:\n  1 + Rf/R1 = 2 → R1=10k, Rf=10k\nOverall: Vout = 2V1 − 0.8V2 \u2713'},
+  {id:'Q14',topic:'Op-Amp & ADC',q:'For a matched-resistor diff amp with R1 = 10k\u03A9, R2 = 47k\u03A9, find the gain and write Vout.',
+   a:'For matched resistors: Vout = (R2/R1)(V1 − V2)\nGain = 47/10 = 4.7\n\nAnswer: Vout = 4.7(V1 − V2)'},
+  {id:'Q15',topic:'Op-Amp & ADC',q:'Inverting amp: Rf = 10k\u03A9, Rg = 2k\u03A9. Input through voltage divider R1 = 10k\u03A9, R2 = 5k\u03A9. Vin = 200 mV. Find Vout.',
+   a:'Divider ratio = 5/(10+5) = 1/3\nVin_eff = 200 mV × 1/3 = 66.67 mV\nGain = −(10k/2k) = −5\nVout = −5 × 66.67 mV = −333.3 mV'},
   {id:'Q16',topic:'Op-Amp & ADC',q:'Explain how adding a voltage divider at the input of an inverting amplifier affects the overall gain. Write the combined formula.',
-   a:`The divider attenuates the signal FIRST, then the inverting amp amplifies it.\n\nVout = −(Rf/Rg) × [R2/(R1+R2)] × Vin\n\nOverall gain = product of divider ratio and inverting gain.`},
+   a:'The divider attenuates the signal FIRST, then the inverting amp amplifies it.\n\nVout = −(Rf/Rg) × [R2/(R1+R2)] × Vin\n\nOverall gain = product of divider ratio and inverting gain.'},
   {id:'Q17',topic:'Op-Amp & ADC',q:'A sensor outputs 0–24 V. An ADC accepts 0–5 V. Design a voltage divider and choose standard resistor values.',
-   a:`Factor = 5/24 = 0.2083\nR2/(R1+R2) = 0.2083\nR1 = 3.8 × R2\nPick R2 = 10kΩ → R1 = 38kΩ → use 39kΩ (standard)\n\nAnswer: R1 = 39kΩ, R2 = 10kΩ`},
+   a:'Factor = 5/24 = 0.2083\nR2/(R1+R2) = 0.2083\nR1 = 3.8 × R2\nPick R2 = 10k\u03A9 → R1 = 38k\u03A9 → use 39k\u03A9 (standard)\n\nAnswer: R1 = 39k\u03A9, R2 = 10k\u03A9'},
   {id:'Q18',topic:'Op-Amp & ADC',q:'A 12V signal must be reduced to 3.3V. Calculate the attenuation factor and choose resistors.',
-   a:`Factor = 3.3/12 = 0.275\nR1 = (1/0.275 − 1) × R2 = 2.636 × R2\nPick R2 = 10kΩ → R1 = 26.4kΩ → use 27kΩ (standard)\n\nAnswer: R1 = 27kΩ, R2 = 10kΩ`},
+   a:'Factor = 3.3/12 = 0.275\nR1 = (1/0.275 − 1) × R2 = 2.636 × R2\nPick R2 = 10k\u03A9 → R1 = 26.4k\u03A9 → use 27k\u03A9 (standard)\n\nAnswer: R1 = 27k\u03A9, R2 = 10k\u03A9'},
   {id:'Q19',topic:'Op-Amp & ADC',q:'Design an RC low-pass filter with cutoff fc = 50 Hz, C = 2.2 µF. Calculate R.',
-   a:`fc = 1/(2πRC)\nR = 1 / (2π × 50 × 2.2×10⁻⁶)\nR = 1 / (6.908×10⁻⁴)\nR = 1447 Ω → use 1.5kΩ (standard)`},
+   a:'fc = 1/(2\u03C0RC)\nR = 1 / (2\u03C0 × 50 × 2.2×10\u207B\u2076)\nR = 1 / (6.908×10\u207B\u2074)\nR = 1447 \u03A9 → use 1.5k\u03A9 (standard)'},
   {id:'Q20',topic:'Op-Amp & ADC',q:'A sensor can spike to 24V. The ADC max input is 5V. Describe the protection circuit and state the zener diode voltage.',
-   a:`Place a 5.1V zener diode from signal line to GND (cathode toward signal).\nNormal signals (0–5V) pass unaffected.\nSpikes > 5.1V: zener conducts → clamps voltage.\nAdd optional 1kΩ series resistor to limit spike current.\n\nAnswer: 5.1V zener + optional series resistor.`},
+   a:'Place a 5.1V zener diode from signal line to GND (cathode toward signal).\nNormal signals (0–5V) pass unaffected.\nSpikes > 5.1V: zener conducts → clamps voltage.\nAdd optional 1k\u03A9 series resistor to limit spike current.\n\nAnswer: 5.1V zener + optional series resistor.'},
   {id:'Q21',topic:'Op-Amp & ADC',q:'A PLC has a sinking (NPN) digital input module. What type of sensor must be connected? Explain why.',
-   a:`A sourcing (PNP) sensor must be used.\nWhen PNP sensor activates → connects +24V to PLC input.\nSinking input then completes path to GND.\nIf NPN sensor was used, both sides switch GND → no current flow.`},
+   a:'A sourcing (PNP) sensor must be used.\nWhen PNP sensor activates → connects +24V to PLC input.\nSinking input then completes path to GND.\nIf NPN sensor was used, both sides switch GND → no current flow.'},
   {id:'Q22',topic:'Op-Amp & ADC',q:'Trace the current path for a PNP (sourcing) proximity sensor connected to a load. Show direction of current flow.',
-   a:`+24V → PNP transistor (inside sensor) → Load → 0V (GND)\n\nThe PNP transistor acts as a switch on the positive side.\nWhen triggered, it connects +24V to the load.\nThe sensor "sources" current — pushes current from +V through load to GND.`},
+   a:'+24V → PNP transistor (inside sensor) → Load → 0V (GND)\n\nThe PNP transistor acts as a switch on the positive side.\nWhen triggered, it connects +24V to the load.\nThe sensor "sources" current — pushes current from +V through load to GND.'},
   {id:'Q23',topic:'Op-Amp & ADC',q:'A 12-bit ADC has Vref = 3.3 V. Calculate step size (LSB), quantization error, and dynamic range.',
-   a:`Steps = 2^12 = 4096\nLSB = 3.3 / 4096 = 0.805 mV\nQuantization error = ±LSB/2 = ±0.403 mV\nDR = 6.02 × 12 = 72.24 dB`},
+   a:'Steps = 2^12 = 4096\nLSB = 3.3 / 4096 = 0.805 mV\nQuantization error = ±LSB/2 = ±0.403 mV\nDR = 6.02 × 12 = 72.24 dB'},
   {id:'Q24',topic:'Op-Amp & ADC',q:'Compare 8-bit and 10-bit ADCs, both with Vref = 5V. How many times better is the 10-bit resolution?',
-   a:`8-bit: LSB = 5/256 = 19.53 mV\n10-bit: LSB = 5/1024 = 4.88 mV\n\nImprovement = 19.53 / 4.88 = 4 times better\n(= 2^10 / 2^8 = 1024/256 = 4)`},
+   a:'8-bit: LSB = 5/256 = 19.53 mV\n10-bit: LSB = 5/1024 = 4.88 mV\n\nImprovement = 19.53 / 4.88 = 4 times better\n(= 2^10 / 2^8 = 1024/256 = 4)'},
   {id:'Q25',topic:'Op-Amp & ADC',q:'An ADC has step size 1.22 mV and Vref = 5V. How many bits does it have?',
-   a:`LSB = Vref / 2^N\n0.00122 = 5 / 2^N\n2^N = 5/0.00122 = 4096\nN = log₂(4096) = 12 bits`},
+   a:'LSB = Vref / 2^N\n0.00122 = 5 / 2^N\n2^N = 5/0.00122 = 4096\nN = log\u2082(4096) = 12 bits'},
 
   // TOPIC 4
-  {id:'Q26',topic:'DC Motor',q:'A DC motor: V=24V, Ts=12 Nm, Is=4.0 A, Io=0.8 A, ωo=300 rpm. Calculate KT, R, and Kω.',
-   a:`KT = 12 / (4.0 − 0.8) = 12 / 3.2 = 3.75 Nm/A\nR  = 24 / 4.0 = 6 Ω\nKω = 300 / 12 = 25 rpm/Nm`},
-  {id:'Q27',topic:'DC Motor',q:'Motor datasheet: V=12V, ωo=1500 rpm, Io=0.3 A, R=1.5 Ω. Calculate Is, KT, and Kω (use alternative method).',
-   a:`Is  = 12 / 1.5 = 8 A\nEbo = 12 − 1.5(0.3) = 11.55 V\nωo(rad/s) = 2π×1500/60 = 157.08 rad/s\nKe  = 11.55 / 157.08 = 0.0735 V/(rad/s)\nKT  = 0.0735 Nm/A\nTs  = 0.0735 × (8−0.3) = 0.566 Nm\nKω  = 1500 / 0.566 = 2650 rpm/Nm`},
+  {id:'Q26',topic:'DC Motor',q:'A DC motor: V=24V, Ts=12 Nm, Is=4.0 A, Io=0.8 A, \u03C9o=300 rpm. Calculate KT, R, and K\u03C9.',
+   a:'KT = 12 / (4.0 − 0.8) = 12 / 3.2 = 3.75 Nm/A\nR  = 24 / 4.0 = 6 \u03A9\nK\u03C9 = 300 / 12 = 25 rpm/Nm'},
+  {id:'Q27',topic:'DC Motor',q:'Motor datasheet: V=12V, \u03C9o=1500 rpm, Io=0.3 A, R=1.5 \u03A9. Calculate Is, KT, and K\u03C9 (use alternative method).',
+   a:'Is  = 12 / 1.5 = 8 A\nEbo = 12 − 1.5(0.3) = 11.55 V\n\u03C9o(rad/s) = 2\u03C0×1500/60 = 157.08 rad/s\nKe  = 11.55 / 157.08 = 0.0735 V/(rad/s)\nKT  = 0.0735 Nm/A\nTs  = 0.0735 × (8−0.3) = 0.566 Nm\nK\u03C9  = 1500 / 0.566 = 2650 rpm/Nm'},
   {id:'Q28',topic:'DC Motor',q:'A motor has KT = 0.25 Nm/A, Is = 8 A, Io = 1.0 A. Find the stall torque Ts.',
-   a:`KT = Ts / (Is − Io)\n0.25 = Ts / (8 − 1)\nTs = 0.25 × 7 = 1.75 Nm`},
-  {id:'Q29',topic:'DC Motor',q:'Using Q26 motor (KT=3.75, Io=0.8A, ωo=300 rpm, Kω=25 rpm/Nm, V=24V), find Iload, Itotal, ωload, Pm, Pe, η at Tload = 7.5 Nm.',
-   a:`Iload  = 7.5/3.75 = 2.0 A\nItotal = 2.0+0.8 = 2.8 A\nωload  = 300 − 25×7.5 = 112.5 rpm\nω(rad) = 2π×112.5/60 = 11.78 rad/s\nPm     = 7.5 × 11.78 = 88.35 W\nPe     = 24 × 2.8 = 67.2 W\nη      = (88.35/67.2) × 100 = 131.5% (linear model)`},
+   a:'KT = Ts / (Is − Io)\n0.25 = Ts / (8 − 1)\nTs = 0.25 × 7 = 1.75 Nm'},
+  {id:'Q29',topic:'DC Motor',q:'Using Q26 motor (KT=3.75, Io=0.8A, \u03C9o=300 rpm, K\u03C9=25 rpm/Nm, V=24V), find Iload, Itotal, \u03C9load, Pm, Pe, \u03B7 at Tload = 7.5 Nm.',
+   a:'Iload  = 7.5/3.75 = 2.0 A\nItotal = 2.0+0.8 = 2.8 A\n\u03C9load  = 300 − 25×7.5 = 112.5 rpm\n\u03C9(rad) = 2\u03C0×112.5/60 = 11.78 rad/s\nPm     = 7.5 × 11.78 = 88.35 W\nPe     = 24 × 2.8 = 67.2 W\n\u03B7      = (88.35/67.2) × 100 = 131.5% (linear model)'},
   {id:'Q30',topic:'DC Motor',q:'A motor draws 3.0 A from 24V. Load torque = 4.0 Nm, shaft speed = 10 rad/s. Find Pm, Pe, and efficiency.',
-   a:`Pm = 4.0 × 10 = 40 W\nPe = 24 × 3.0 = 72 W\nη  = (40/72) × 100 = 55.6%`},
-  {id:'Q31',topic:'DC Motor',q:'Motor at 1800 rpm, load = 2.0 Nm. KT = 0.5 Nm/A, V = 24V, Io = 0.5 A. Calculate Iload, Itotal, ω rad/s, Pm, Pe, and η.',
-   a:`Iload    = 2.0/0.5 = 4.0 A\nItotal   = 4.0+0.5 = 4.5 A\nω(rad/s) = 2π×1800/60 = 188.5 rad/s\nPm       = 2.0 × 188.5 = 377 W\nPe       = 24 × 4.5 = 108 W\nη        = (377/108) × 100 = 349% (linear model)`},
+   a:'Pm = 4.0 × 10 = 40 W\nPe = 24 × 3.0 = 72 W\n\u03B7  = (40/72) × 100 = 55.6%'},
+  {id:'Q31',topic:'DC Motor',q:'Motor at 1800 rpm, load = 2.0 Nm. KT = 0.5 Nm/A, V = 24V, Io = 0.5 A. Calculate Iload, Itotal, \u03C9 rad/s, Pm, Pe, and \u03B7.',
+   a:'Iload    = 2.0/0.5 = 4.0 A\nItotal   = 4.0+0.5 = 4.5 A\n\u03C9(rad/s) = 2\u03C0×1800/60 = 188.5 rad/s\nPm       = 2.0 × 188.5 = 377 W\nPe       = 24 × 4.5 = 108 W\n\u03B7        = (377/108) × 100 = 349% (linear model)'},
 
   // TOPIC 5
   {id:'Q32',topic:'MOSFET Drive',q:'12V supply, optocoupler LED (VF=1.2V, IF=20 mA, CTR=80%). Find Rseries and IC.',
-   a:`VR = 12 − 1.2 = 10.8 V\nRseries = 10.8 / 0.020 = 540 Ω → use 560Ω (standard)\nIC = 20 mA × 0.80 = 16 mA`},
+   a:'VR = 12 − 1.2 = 10.8 V\nRseries = 10.8 / 0.020 = 540 \u03A9 → use 560\u03A9 (standard)\nIC = 20 mA × 0.80 = 16 mA'},
   {id:'Q33',topic:'MOSFET Drive',q:'3.3V µC drives optocoupler (VF=1.5V, IF=5 mA, CTR=200%). Find Rseries and IC.',
-   a:`VR = 3.3 − 1.5 = 1.8 V\nRseries = 1.8 / 0.005 = 360 Ω\nIC = 5 mA × 2.00 = 10 mA`},
+   a:'VR = 3.3 − 1.5 = 1.8 V\nRseries = 1.8 / 0.005 = 360 \u03A9\nIC = 5 mA × 2.00 = 10 mA'},
   {id:'Q34',topic:'MOSFET Drive',q:'Optocoupler CTR=60%, IF=12 mA. What is IC? If IC = 15 mA is needed, what IF is required?',
-   a:`IC = 12 mA × 0.60 = 7.2 mA\n\nFor IC = 15 mA:\nIF = IC / CTR = 15 / 0.60 = 25 mA`},
+   a:'IC = 12 mA × 0.60 = 7.2 mA\n\nFor IC = 15 mA:\nIF = IC / CTR = 15 / 0.60 = 25 mA'},
   {id:'Q35',topic:'MOSFET Drive',q:'Explain the role of each protection component: flyback diode, gate pull-down resistor (Rpd), and gate resistor (Rg).',
-   a:`FLYBACK DIODE: When MOSFET turns OFF, motor inductance generates V=L·di/dt spike. Diode provides safe path for inductive current, clamping voltage to one diode drop above supply. Without it, spike destroys MOSFET.\n\nGATE PULL-DOWN (10kΩ): Ensures MOSFET stays OFF when µC pin is floating (boot, reset). Without it, stray charge/EMI could accidentally turn MOSFET ON.\n\nGATE RESISTOR (100–470Ω): Limits peak current from µC during switching. Dampens gate oscillations/ringing that cause EMI or parasitic turn-on.`},
+   a:'FLYBACK DIODE: When MOSFET turns OFF, motor inductance generates V=L·di/dt spike. Diode provides safe path for inductive current, clamping voltage to one diode drop above supply. Without it, spike destroys MOSFET.\n\nGATE PULL-DOWN (10k\u03A9): Ensures MOSFET stays OFF when µC pin is floating (boot, reset). Without it, stray charge/EMI could accidentally turn MOSFET ON.\n\nGATE RESISTOR (100–470\u03A9): Limits peak current from µC during switching. Dampens gate oscillations/ringing that cause EMI or parasitic turn-on.'},
   {id:'Q36',topic:'MOSFET Drive',q:'What happens if the gate pull-down resistor is omitted from a MOSFET circuit driven by a microcontroller?',
-   a:`The gate floats when µC pin is in high-impedance state (boot/reset).\nFloating gate can be charged by: static electricity, EMI from nearby signals, capacitive coupling from drain.\nIf gate voltage exceeds Vgs(th) (typically 2–4V), MOSFET partially/fully turns ON → uncontrolled motor operation, overheating, or short-circuit.`},
+   a:'The gate floats when µC pin is in high-impedance state (boot/reset).\nFloating gate can be charged by: static electricity, EMI from nearby signals, capacitive coupling from drain.\nIf gate voltage exceeds Vgs(th) (typically 2–4V), MOSFET partially/fully turns ON → uncontrolled motor operation, overheating, or short-circuit.'},
   {id:'Q37',topic:'MOSFET Drive',q:'Draw and label a complete power drive circuit: µC, optocoupler, gate resistor, pull-down, N-ch MOSFET, DC motor, flyback diode. Label supply voltages.',
-   a:`Drawing order:\n① µC GPIO → Rseries → opto LED (pins 1–2)\n② Opto transistor (pins 3–4) → Rg → MOSFET gate\n③ Rpd = 10kΩ from gate to GND\n④ MOSFET: drain→motor(−), source→GND\n⑤ +24V → motor(+) → motor(−) → drain\n⑥ Flyback diode: cathode to +24V, anode to drain\n⑦ Label all values\n\nIsolation: opto separates 5V control side from 24V motor side.`},
+   a:'Drawing order:\n\u2460 µC GPIO → Rseries → opto LED (pins 1–2)\n\u2461 Opto transistor (pins 3–4) → Rg → MOSFET gate\n\u2462 Rpd = 10k\u03A9 from gate to GND\n\u2463 MOSFET: drain→motor(−), source→GND\n\u2464 +24V → motor(+) → motor(−) → drain\n\u2465 Flyback diode: cathode to +24V, anode to drain\n\u2466 Label all values\n\nIsolation: opto separates 5V control side from 24V motor side.'},
   {id:'Q38',topic:'MOSFET Drive',q:'Describe signal flow from µC GPIO to the motor. Explain how the optocoupler provides isolation and why it is necessary.',
-   a:`SIGNAL FLOW:\n1. GPIO outputs PWM (0V or 5V)\n2. Current → Rseries → opto LED\n3. LED emits light\n4. Light → phototransistor conducts\n5. Current → Rg → charges MOSFET gate\n6. MOSFET turns ON: +24V→motor→drain→source→GND\n7. GPIO LOW → LED off → Rpd discharges gate → MOSFET OFF → flyback diode clamps spike\n\nWHY ISOLATION NEEDED:\n- µC: 5V, milliamps only\n- Motor: 24V, amps\n- Without isolation, switching transients/spikes could destroy µC\n- Opto provides galvanic isolation (no electrical path, only light)`}
+   a:'SIGNAL FLOW:\n1. GPIO outputs PWM (0V or 5V)\n2. Current → Rseries → opto LED\n3. LED emits light\n4. Light → phototransistor conducts\n5. Current → Rg → charges MOSFET gate\n6. MOSFET turns ON: +24V→motor→drain→source→GND\n7. GPIO LOW → LED off → Rpd discharges gate → MOSFET OFF → flyback diode clamps spike\n\nWHY ISOLATION NEEDED:\n- µC: 5V, milliamps only\n- Motor: 24V, amps\n- Without isolation, switching transients/spikes could destroy µC\n- Opto provides galvanic isolation (no electrical path, only light)'}
 ];
+
+// ─── TOPIC METADATA ──────────────────────────────────────────────────────────
+const topicMeta = [
+  {id:'topic1', name:'Theory (Ch 1–2)', icon:'🔧', desc:'Concurrent vs sequential, Pareto, safety factors, 9-phase MSD, process variables, block diagram', qs:'2 theory Q&As', count:2, filter:'Theory'},
+  {id:'topic2', name:'Sensor Characteristics', icon:'📡', desc:'IFS, OFS, sensitivity, ideal straight-line, non-linearity error calculations', qs:'Q1 – Q6', count:6, filter:'Sensors'},
+  {id:'topic3', name:'Op-Amp & ADC', icon:'⚡', desc:'Range mapping, diff amp, comparator, filters, sinking/sourcing, ADC resolution', qs:'Q7 – Q25', count:19, filter:'Op-Amp & ADC'},
+  {id:'topic4', name:'DC Motor', icon:'🔁', desc:'KT, Ke, R, K\u03C9 derivations, load performance, mechanical power, efficiency', qs:'Q26 – Q31', count:6, filter:'DC Motor'},
+  {id:'topic5', name:'MOSFET Power Drive', icon:'🔌', desc:'Optocoupler isolation, CTR, flyback diode, gate pull-down, complete drive circuit signal flow', qs:'Q32 – Q38', count:7, filter:'MOSFET Drive'}
+];
+
+// ─── RENDER DASHBOARD TOPIC CARDS ────────────────────────────────────────────
+function renderTopicCards() {
+  const container = document.getElementById('topic-cards');
+  container.innerHTML = '';
+  topicMeta.forEach((t, i) => {
+    const card = document.createElement('div');
+    card.className = 'card hoverable';
+    card.style.cursor = 'pointer';
+    card.onclick = () => showView(t.id);
+    const solved = questions.filter(q => q.topic === t.filter && localStorage.getItem('done_'+q.id)==='1').length;
+    const pct = t.count > 0 ? Math.round(solved/t.count*100) : 0;
+    card.innerHTML = `
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:10px;">
+        <div class="topic-progress-ring">
+          <svg viewBox="0 0 36 36">
+            <circle class="bg" cx="18" cy="18" r="15"/>
+            <circle class="fg" cx="18" cy="18" r="15"
+              stroke-dasharray="${Math.PI*30}" stroke-dashoffset="${Math.PI*30*(1-pct/100)}"
+              style="stroke:${pct===100?'var(--accent)':'var(--accent3)'}"/>
+          </svg>
+        </div>
+        <div>
+          <div class="card-title" style="margin-bottom:2px;font-size:12px;">${t.icon} ${t.name}</div>
+          <p style="font-size:12px;color:var(--text3);">${t.desc.substring(0,70)}${t.desc.length>70?'...':''}</p>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:11px;color:var(--text3);">${t.qs}</span>
+        <span style="font-size:11px;font-weight:600;color:${pct===100?'var(--accent)':'var(--accent2)'};">${solved}/${t.count}</span>
+      </div>`;
+    container.appendChild(card);
+  });
+}
 
 // ─── RENDER Q&A ──────────────────────────────────────────────────────────────
 function renderQAs(containerId, filter) {
@@ -1397,7 +1617,7 @@ function renderQAs(containerId, filter) {
       <div class="qa-answer">
         <div class="answer-label">Solution</div>
         <pre>${q.a}</pre>
-        <button class="mark-done${done?' done':''}" onclick="markDone(this)" data-id="${q.id}">${done?'✓ Solved':'☐ Mark as solved'}</button>
+        <button class="mark-done${done?' done':''}" onclick="markDone(this)" data-id="${q.id}">${done?'\u2713 Solved':'\u2610 Mark as solved'}</button>
       </div>`;
     c.appendChild(div);
   });
@@ -1407,14 +1627,39 @@ renderQAs('qa-t2', q => q.topic === 'Sensors');
 renderQAs('qa-t3', q => q.topic === 'Op-Amp & ADC');
 renderQAs('qa-t4', q => q.topic === 'DC Motor');
 renderQAs('qa-t5', q => q.topic === 'MOSFET Drive');
+renderTopicCards();
 
 // ─── PROGRESS ────────────────────────────────────────────────────────────────
 function updateProgress() {
   let count = 0;
-  questions.forEach(q => { if (localStorage.getItem('done_'+q.id)==='1') count++; });
+  const topicCounts = {};
+  topicMeta.forEach(t => { topicCounts[t.filter] = 0; });
+  questions.forEach(q => {
+    if (localStorage.getItem('done_'+q.id)==='1') {
+      count++;
+      if (topicCounts[q.topic] !== undefined) topicCounts[q.topic]++;
+    }
+  });
   document.getElementById('progress-count').textContent = count + ' / 38';
   document.getElementById('progress-fill').style.width = (count/38*100) + '%';
   document.getElementById('solved-count').textContent = count;
+  // Update sidebar topic progress
+  topicMeta.forEach(t => {
+    const solved = topicCounts[t.filter] || 0;
+    const el = document.querySelector(`nav a[data-view="${t.id}"] .topic-progress-mini`);
+    if (el) el.textContent = `${solved}/${t.count}`;
+    else {
+      const a = document.querySelector(`nav a[data-view="${t.id}"]`);
+      if (a && !a.querySelector('.topic-progress-mini')) {
+        const span = document.createElement('span');
+        span.className = 'topic-progress-mini';
+        span.textContent = `0/${t.count}`;
+        a.appendChild(span);
+      }
+    }
+  });
+  // Re-render dashboard topic cards
+  renderTopicCards();
 }
 updateProgress();
 
@@ -1423,12 +1668,12 @@ function markDone(btn) {
   const block = btn.closest('.qa-block');
   if (btn.classList.contains('done')) {
     btn.classList.remove('done');
-    btn.textContent = '☐ Mark as solved';
+    btn.textContent = '\u2610 Mark as solved';
     if (block) block.classList.remove('solved');
     localStorage.removeItem('done_'+id);
   } else {
     btn.classList.add('done');
-    btn.textContent = '✓ Solved';
+    btn.textContent = '\u2713 Solved';
     if (block) block.classList.add('solved');
     localStorage.setItem('done_'+id, '1');
   }
@@ -1439,14 +1684,19 @@ function markDone(btn) {
 const titles = {overview:'Dashboard',formulas:'Formula Sheet',topic1:'Topic 1 — Theory',topic2:'Topic 2 — Sensors',topic3:'Topic 3 — Op-Amp & ADC',topic4:'Topic 4 — DC Motor',topic5:'Topic 5 — MOSFET Drive',strategy:'Exam Strategy',flashcard:'Flashcard Mode'};
 
 function showView(id, linkEl) {
+  // If linkEl is not provided, find it by data-view
+  if (!linkEl) linkEl = document.querySelector(`nav a[data-view="${id}"]`);
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   const el = document.getElementById('view-'+id);
   if (el) el.classList.add('active');
   document.getElementById('topbar-title').textContent = titles[id] || id;
   document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
-  if (linkEl && linkEl !== 'this') linkEl.classList.add('active');
+  if (linkEl) linkEl.classList.add('active');
   closeSidebar();
   if (id === 'flashcard') initFlashcards();
+  // Scroll to top
+  document.getElementById('main').scrollTop = 0;
+  window.scrollTo(0, 0);
 }
 
 document.querySelectorAll('nav a').forEach(a => {
@@ -1466,12 +1716,8 @@ function toggleQA(header) {
 // ─── TABS ────────────────────────────────────────────────────────────────────
 function switchTab(btn, panelId) {
   const tabContainer = btn.closest('.tabs');
-  const contentContainer = tabContainer.nextElementSibling?.closest
-    ? tabContainer.parentElement
-    : tabContainer.parentElement;
   tabContainer.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
   btn.classList.add('active');
-  // find all tab panels in same parent
   const panels = btn.closest('.section, .view').querySelectorAll('.tab-panel');
   panels.forEach(p => { p.classList.remove('active'); if(p.id===panelId) p.classList.add('active'); });
 }
@@ -1479,16 +1725,17 @@ function switchTab(btn, panelId) {
 // ─── MODE TOGGLE ─────────────────────────────────────────────────────────────
 function setMode(mode) {
   document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
-  event.target.classList.add('active');
   if (mode === 'flashcard') {
+    document.querySelector('.mode-btn:last-child').classList.add('active');
     showView('flashcard');
     document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
   } else {
+    document.querySelector('.mode-btn:first-child').classList.add('active');
     showView('overview');
   }
 }
 
-// ─── FLASHCARDS ───────────────────────────────────────────────────────────────
+// ─── FLASHCARDS ──────────────────────────────────────────────────────────────
 let fcCards = [...questions];
 let fcIndex = 0;
 let fcTopicFilter = 'All';
@@ -1523,10 +1770,22 @@ function renderFC() {
   if (!fcCards.length) return;
   const q = fcCards[fcIndex];
   document.getElementById('fc-q-text').textContent = q.q;
-  document.getElementById('fc-a-text').innerHTML = `<pre style="background:var(--code-bg);border:none;border-left:2px solid var(--accent)66;padding:10px 12px;margin:0;white-space:pre-wrap;">${q.a}</pre>`;
+  document.getElementById('fc-a-text').innerHTML = `<pre style="background:var(--code-bg);border:none;border-left:2px solid rgba(0,229,160,0.4);padding:10px 12px;margin:0;white-space:pre-wrap;">${q.a}</pre>`;
   document.getElementById('fc-meta').textContent = `Card ${fcIndex+1} of ${fcCards.length} · ${q.id} · ${q.topic}`;
   document.getElementById('fc-bar').style.width = ((fcIndex+1)/fcCards.length*100) + '%';
   document.getElementById('fc-scene').classList.remove('flipped');
+  // Dots
+  const dotsContainer = document.getElementById('fc-dots');
+  dotsContainer.innerHTML = '';
+  const maxDots = Math.min(fcCards.length, 60);
+  const step = Math.max(1, Math.floor(fcCards.length / maxDots));
+  for (let i = 0; i < fcCards.length; i += step) {
+    const dot = document.createElement('div');
+    dot.className = 'fc-dot' + (i === fcIndex ? ' active' : '') + (i < fcIndex ? ' done' : '');
+    dot.title = `Card ${i+1}`;
+    dot.onclick = (e) => { e.stopPropagation(); fcIndex = i; renderFC(); };
+    dotsContainer.appendChild(dot);
+  }
 }
 
 function flipCard() { document.getElementById('fc-scene').classList.toggle('flipped'); }
@@ -1543,21 +1802,44 @@ function shuffleCards() {
 // ─── SEARCH ──────────────────────────────────────────────────────────────────
 function doSearch(val) {
   const v = val.trim().toLowerCase();
+  const blocks = document.querySelectorAll('.qa-block');
+  const countEl = document.getElementById('search-count');
+  const clearBtn = document.getElementById('search-clear');
   if (!v) {
-    document.querySelectorAll('.qa-block').forEach(b => b.classList.remove('search-hidden'));
+    blocks.forEach(b => b.classList.remove('search-hidden'));
+    countEl.style.display = 'none';
+    clearBtn.style.display = 'none';
     return;
   }
-  document.querySelectorAll('.qa-block').forEach(b => {
+  let matchCount = 0;
+  blocks.forEach(b => {
     const text = b.textContent.toLowerCase();
-    b.classList.toggle('search-hidden', !text.includes(v));
+    const match = text.includes(v);
+    b.classList.toggle('search-hidden', !match);
+    if (match) matchCount++;
   });
+  countEl.textContent = `${matchCount} match${matchCount!==1?'es':''}`;
+  countEl.style.display = 'inline';
+  clearBtn.style.display = 'inline';
 }
 
-// ─── MOBILE SIDEBAR ───────────────────────────────────────────────────────────
+function clearSearch() {
+  document.getElementById('search-input').value = '';
+  doSearch('');
+  document.getElementById('search-input').focus();
+}
+
+// ─── MOBILE SIDEBAR ──────────────────────────────────────────────────────────
 function openSidebar() { document.getElementById('sidebar').classList.add('open'); document.getElementById('overlay').classList.add('visible'); }
 function closeSidebar() { document.getElementById('sidebar').classList.remove('open'); document.getElementById('overlay').classList.remove('visible'); }
 
-// Keyboard shortcuts
+// ─── BACK TO TOP ─────────────────────────────────────────────────────────────
+const btt = document.getElementById('back-to-top');
+document.addEventListener('scroll', () => {
+  btt.classList.toggle('visible', window.scrollY > 400 || document.getElementById('main').scrollTop > 400);
+}, {passive: true});
+
+// ─── KEYBOARD SHORTCUTS ─────────────────────────────────────────────────────
 document.addEventListener('keydown', e => {
   if (document.activeElement.tagName === 'INPUT') return;
   const fv = document.getElementById('view-flashcard');
@@ -1568,7 +1850,7 @@ document.addEventListener('keydown', e => {
   }
 });
 
-// Touch swipe for flashcards
+// ─── TOUCH SWIPE ─────────────────────────────────────────────────────────────
 let touchStartX = 0, touchStartY = 0;
 document.addEventListener('touchstart', e => {
   touchStartX = e.changedTouches[0].screenX;
